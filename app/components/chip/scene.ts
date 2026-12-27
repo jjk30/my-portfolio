@@ -1,6 +1,6 @@
 import * as T from "three";
 import { dayAt, getContributions, longDate, plural, subscribeContributions } from "../../contributions";
-import { savedContributions } from "../../data";
+import { savedContributions, type Contributions } from "../../data";
 import { attribute, clamp, createRandom, disposeTree, ease, face, metal, mix, paint, slab, type Paint } from "./kit";
 import { SHADES } from "./shades";
 
@@ -60,8 +60,20 @@ const HEADER = 56;
 /* ---------- GitHub board ---------- */
 
 const MAX_DAYS = 378;
-/** Block height for each of GitHub's five shades. */
+/** Block height for each of GitHub's five shades, for the saved copy, which has no exact counts. */
 const HEIGHTS = [0.045, 0.3, 0.62, 1, 1.45];
+/** Block heights for a day with one contribution and for the busiest day. */
+const LOWEST = 0.2;
+const TALLEST = 1.45;
+/** The height of each day's block. With exact counts, a busier day is always taller. */
+function blockHeights({ levels, counts }: Contributions) {
+  if (!counts) return Array.from(levels, (level) => HEIGHTS[Number(level)]);
+  const most = Math.max(...counts);
+  return counts.map((count) => {
+    if (count <= 0) return HEIGHTS[0];
+    return most > 1 ? LOWEST + (TALLEST - LOWEST) * ((count - 1) / (most - 1)) ** 0.75 : LOWEST;
+  });
+}
 /** Tooltip text for the saved copy, which has no exact counts. */
 const WORDS = ["No contributions", "A light day", "A steady day", "A busy day", "One of the busiest days"];
 
@@ -617,6 +629,7 @@ export function createScene(host: HTMLElement): () => void {
   const glow = new Float32Array(MAX_DAYS);
   let spots: [x: number, z: number, week: number][] = [];
   let git = savedContributions;
+  let heights = blockHeights(git);
   /** How many strips the board is drawn in: 1, or 2 on small screens. 0 asks for a redraw. */
   let strips = 0;
 
@@ -700,6 +713,7 @@ export function createScene(host: HTMLElement): () => void {
     const old = git;
     git = getContributions();
     if (git === old) return;
+    heights = blockHeights(git);
     const shift = Math.round((dayAt(git.start, 0).getTime() - dayAt(old.start, 0).getTime()) / 864e5);
     const was = tall.slice();
     // The saved copy has no counts, so compare shades with shades.
@@ -942,7 +956,7 @@ export function createScene(host: HTMLElement): () => void {
       const grow = still ? 1 : ease(g.rise * 2.1 - (week / 53) * 1.1);
       const wave = Math.exp(-((week - sweep) ** 2) / 5);
       lift[i] = mix(lift[i], i === hovered ? 1 : 0, 1 - Math.exp(-dt * 14));
-      tall[i] = tall[i] < 0 ? HEIGHTS[level] : mix(tall[i], HEIGHTS[level], 1 - Math.exp(-dt * 3));
+      tall[i] = tall[i] < 0 ? heights[i] : mix(tall[i], heights[i], 1 - Math.exp(-dt * 3));
       if (g.rise > 0.9) glow[i] *= Math.exp(-dt * 0.5);
       const h = 0.03 + (tall[i] - 0.03) * grow * (1 + wave * (level ? 0.16 : 1.2)) + lift[i] * 0.16;
       cells.setMatrixAt(i, matrix.makeScale(1, h, 1).setPosition(x, 0, z));
