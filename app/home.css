@@ -830,9 +830,25 @@ html:has(.home) {
   }
 }
 
-/* ---------- Without WebGL: a flat board, and no space held for the 3D parts ---------- */
+/* ---------- Without WebGL: a still chip, a flat board, and no space held for the 3D parts ---------- */
 
 .nogl .home {
+  /* A still of the 3D chip, where goal() in components/chip/scene.ts puts it at the top of the page.
+     Browsers only download it when this rule applies, so visitors with 3D never do. */
+  #home::before {
+    content: "";
+    position: absolute;
+    top: calc(60svh - 64px);
+    left: 55%;
+    z-index: 2;
+    width: min(66.7svh, 56.6%);
+    aspect-ratio: 1200 / 988;
+    background: url("/design/chip-light.webp") center / contain no-repeat;
+    pointer-events: none;
+    /* The middle of the chip, which is not quite the middle of the picture */
+    transform: translate(-51.64%, -42.05%);
+  }
+
   .glonly,
   #yr,
   #orbit {
@@ -853,9 +869,23 @@ html:has(.home) {
   }
 
   @media (max-width: 860px) {
+    #home::before {
+      top: calc(50svh - 108px);
+      left: 50%;
+      width: min(56.45svh, 62.55%);
+      /* Centered on the screen, the chip is seen from slightly lower, so it looks a little flatter. */
+      aspect-ratio: 1209 / 946;
+      background-size: 100% 100%;
+      transform: translate(-51.1%, -44.3%);
+    }
+
     #projects article {
       min-height: 0;
       padding-top: 32px;
     }
   }
+}
+
+.nogl.dark .home #home::before {
+  background-image: url("/design/chip-dark.webp");
 }
