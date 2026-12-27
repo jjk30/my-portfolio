@@ -823,6 +823,8 @@ export function createScene(host: HTMLElement): () => void {
     uw = uh * camera.aspect;
   };
   window.addEventListener("resize", resize, { signal });
+  // Safari updates this only after the resize event, so turning a tablet needs a second look.
+  upright.addEventListener("change", resize, { signal });
   resize();
 
   const goal = (): Goal => {
@@ -927,9 +929,11 @@ export function createScene(host: HTMLElement): () => void {
   const moveBoard = (g: Goal, dt: number, k: number, still: boolean) => {
     const wanted = narrow ? 2 : 1;
     if (strips !== wanted) layYear(wanted);
+    // On upright screens the board is almost as wide as the window, so it leans less toward the pointer.
+    const lean = narrow ? 0.02 : 0.16;
     year.quaternion
       .setFromEuler(euler.set(g.boardTilt + spin.x + mouse.y * 0.1, 0, 0))
-      .multiply(quatB.setFromEuler(euler.set(0, g.boardTurn + spin.y + mouse.x * 0.16, 0)));
+      .multiply(quatB.setFromEuler(euler.set(0, g.boardTurn + spin.y + mouse.x * lean, 0)));
 
     if (g.slot) {
       if (g.dock < 0.05) {
