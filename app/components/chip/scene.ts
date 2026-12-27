@@ -46,6 +46,16 @@ const ORDER_BOOK_LAYER = 1;
 const LAYER_W = 2.86;
 const LAYER_H = (LAYER_W * 900) / 1240;
 const ROW_GAP = 0.11;
+/** Space the resting chip needs on phones as it sways, in scene units. */
+const CHIP_ROOM_W = 5.7;
+const CHIP_ROOM_H = 4.7;
+/** Its near corner dips, so on upright screens, where text is right below, it sits a little high. */
+const CHIP_LIFT = 0.27;
+/** Space a pulled-out board needs on upright screens, in scene units. */
+const BOARD_ROOM_W = 5.25;
+const BOARD_ROOM_H = 4.15;
+/** Height of the header on small screens, in pixels. */
+const HEADER = 56;
 
 /* ---------- GitHub board ---------- */
 
@@ -62,6 +72,15 @@ function byId(id: string) {
   if (!element) throw new Error(`#${id} is missing`);
   return element;
 }
+
+/** Width of a contact tile, in scene units. */
+const TILE = 0.92;
+/** Names of the contact tiles, in the order of the rows in Contact.tsx. */
+const TILE_NAMES = ["Gmail", "Phone", "LinkedIn", "GitHub", "Resume"];
+/** Pointer travel, in pixels, that turns a tap into a drag. */
+const DRAG = 6;
+const NAME_GAP = 10;
+const SCREEN_GAP = 8;
 
 const overControl = (e: PointerEvent) => e.target instanceof Element && e.target.closest("a,button,header") !== null;
 
@@ -100,7 +119,10 @@ export function createScene(host: HTMLElement): () => void {
   const foot = byId("contact");
   const stage = byId("yr");
   const ring = byId("orbit");
+  const spot = byId("spot");
   const tip = byId("tip");
+  const bar = document.querySelector("header");
+  if (!bar) throw new Error("The header is missing");
   const articles = [...work.querySelectorAll("article")];
   const links = [...foot.querySelectorAll<HTMLAnchorElement>(".ways a")];
   const sayAtStart = say.textContent;
@@ -719,12 +741,11 @@ export function createScene(host: HTMLElement): () => void {
   const contactMaterial = new T.MeshBasicMaterial({ map: load("contact.webp"), transparent: true, toneMapped: false });
   const cards = links.map((_, i) => {
     const group = new T.Group();
-    const size = 0.92;
     group.visible = false;
     world.add(group);
-    group.add(slab(size, size, 0.12, size * 0.2, 0.018, tileMaterial));
-    group.add(face(size - 0.04, size - 0.04, size * 0.18, 0.0615, tileTop));
-    const geometry = new T.PlaneGeometry(size * 0.72, size * 0.72);
+    group.add(slab(TILE, TILE, 0.12, TILE * 0.2, 0.018, tileMaterial));
+    group.add(face(TILE - 0.04, TILE - 0.04, TILE * 0.18, 0.0615, tileTop));
+    const geometry = new T.PlaneGeometry(TILE * 0.72, TILE * 0.72);
     const uv = attribute(geometry, "uv");
     for (let k = 0; k < 4; k++) uv.setX(k, (i + uv.getX(k)) / links.length);
     geometry.rotateX(-Math.PI / 2);
@@ -758,12 +779,29 @@ export function createScene(host: HTMLElement): () => void {
   let vh = 1;
   let uw = 1;
   let uh = 1;
+  /** Upright phones and small tablets, where the boards sit above the project text. */
+  const upright = window.matchMedia("(max-width: 1040px) and (orientation: portrait)");
   let narrow = false;
+  /** On upright screens, how far down a project's text starts. */
+  let textTop = 0;
+  let density = 0;
   const resize = () => {
-    vw = root.clientWidth;
-    vh = window.innerHeight;
-    narrow = vw <= 860;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // The canvas is as tall as the screen with the browser bars hidden, so the
+    // chip doesn't jump when they slide away. It has no size while hidden.
+    const wasHidden = canvas.hidden;
+    canvas.hidden = false;
+    const width = root.clientWidth;
+    const height = canvas.clientHeight || window.innerHeight;
+    canvas.hidden = wasHidden;
+    narrow = upright.matches;
+    textTop = parseFloat(getComputedStyle(articles[0]).paddingTop);
+
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    if (width === vw && height === vh && ratio === density) return;
+    vw = width;
+    vh = height;
+    density = ratio;
+    renderer.setPixelRatio(ratio);
     renderer.setSize(vw, vh, false);
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
@@ -780,11 +818,30 @@ export function createScene(host: HTMLElement): () => void {
     const into = ease(1 - (w.top - vh * 0.08) / (vh * 0.8));
     const out = ease((vh * 0.95 - w.bottom) / (vh * 0.75));
     const end = ease(1 - f.top / (vh * 0.8));
-    const fit = Math.min(1, uw / 7.2);
+    const rest = { x: uw * 0.05, y: -uh * 0.1, s: Math.min(1, uw / 9.4) };
+    const show = { x: uw * 0.225, y: 0, s: Math.min(0.92, uw / 13) };
+
+    // Phones: rest in the space kept for the chip, then, on upright ones, fill
+    // the space between the header and the project's text.
+    const p = spot.getBoundingClientRect();
+    const unit = uh / vh;
+    if (p.height > 0) {
+      rest.x = ((p.left + p.width / 2) / vw - 0.5) * uw;
+      rest.s = Math.min((p.width * unit) / CHIP_ROOM_W, (p.height * unit) / CHIP_ROOM_H, 1);
+      rest.y = (0.5 - (p.top + p.height / 2) / vh) * uh + (narrow ? CHIP_LIFT * rest.s : 0);
+      show.y = -(HEADER / 2) * unit;
+    }
+    if (narrow) {
+      const room = textTop - HEADER;
+      show.x = 0;
+      show.y = (0.5 - (HEADER + room * 0.54) / vh) * uh;
+      show.s = Math.min(((vw - 32) * unit) / BOARD_ROOM_W, (room * unit) / BOARD_ROOM_H, 1.2);
+    }
+
     const g: Goal = {
-      x: mix(narrow ? 0 : uw * 0.05, narrow ? 0 : uw * 0.225, into),
-      y: mix(narrow ? 0 : -uh * 0.1, narrow ? uh * 0.2 : 0, into) + out * uh * 1.05,
-      s: mix(narrow ? 0.84 * fit : Math.min(1, uw / 9.4), narrow ? 0.94 * fit : Math.min(0.92, uw / 13), into),
+      x: mix(rest.x, show.x, into),
+      y: mix(rest.y, show.y, into) + out * uh * 1.05,
+      s: mix(rest.s, show.s, into),
       tilt: mix(0.86, 0.42, into) + out * 0.7,
       turn: mix(-0.5, -0.7, into) + out * 3.4,
       open: into * (1 - ease(out * 1.7)),
@@ -962,6 +1019,51 @@ export function createScene(host: HTMLElement): () => void {
     });
   };
 
+  // The name of the nearest tile. The links already have names, so screen readers skip this one.
+  const label = document.createElement("div");
+  label.className = "tile-name";
+  label.setAttribute("aria-hidden", "true");
+  host.append(label);
+  let named = -1;
+
+  /** Call after rendering, when the tiles' matrices are up to date. */
+  const moveLabel = (g: Goal) => {
+    const dragging = held !== null && held.far >= DRAG;
+    const shown = near >= 0 && !dragging && g.end > 0.99;
+    label.style.opacity = shown ? "1" : "0";
+    if (shown && near !== named) {
+      named = near;
+      label.textContent = TILE_NAMES[named];
+    }
+    // While it fades out, it stays with its tile.
+    if (named < 0 || g.end <= 0) return;
+
+    const { group } = cards[named];
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const x of [-TILE / 2, TILE / 2]) {
+      for (const z of [-TILE / 2, TILE / 2]) {
+        vecA.set(x, 0, z).applyMatrix4(group.matrixWorld).project(camera);
+        const px = ((vecA.x + 1) / 2) * vw;
+        const py = ((1 - vecA.y) / 2) * vh;
+        left = Math.min(left, px);
+        right = Math.max(right, px);
+        top = Math.min(top, py);
+        bottom = Math.max(bottom, py);
+      }
+    }
+    const { offsetWidth: w, offsetHeight: h } = label;
+    const behind = group.position.z < 0;
+    const x = (left + right) / 2 - w / 2;
+    const y = behind ? top - NAME_GAP - h : bottom + NAME_GAP;
+    const minY = bar.getBoundingClientRect().bottom + SCREEN_GAP;
+    const inX = Math.max(SCREEN_GAP, Math.min(vw - w - SCREEN_GAP, x));
+    const inY = Math.max(minY, Math.min(window.innerHeight - h - SCREEN_GAP, y));
+    label.style.transform = `translate(${inX}px,${inY}px)`;
+  };
+
   const moveSignals = (dt: number, still: boolean) => {
     runners.forEach((runner, i) => {
       if (!still) runner.progress += dt * runner.speed * (1 + kick * 4);
@@ -1045,6 +1147,7 @@ export function createScene(host: HTMLElement): () => void {
     }
     renderer.toneMappingExposure = isDark() ? 0.95 : 1.12;
     renderer.render(scene, camera);
+    moveLabel(g);
   };
 
   /* ---------- Grab, flick and tap ----------
@@ -1158,7 +1261,7 @@ export function createScene(host: HTMLElement): () => void {
   };
   const release = (e: PointerEvent) => {
     if (!held || e.pointerId !== held.id) return;
-    if (e.type === "pointerup" && held.far < 6) {
+    if (e.type === "pointerup" && held.far < DRAG) {
       tap(e);
     } else {
       spin.vy = Math.max(-14, Math.min(14, spin.vy));
@@ -1178,6 +1281,7 @@ export function createScene(host: HTMLElement): () => void {
     () => {
       cancelAnimationFrame(request);
       hideTip();
+      label.style.opacity = "0";
       root.classList.add("nogl");
     },
     { signal },
@@ -1195,6 +1299,7 @@ export function createScene(host: HTMLElement): () => void {
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
+    label.remove();
 
     // Leave the page as it was found.
     pick(-1);

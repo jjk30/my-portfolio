@@ -6,6 +6,8 @@ export default function Hero() {
       <h1>
         <small>Hi, I&apos;m</small>Jishnu Janardanan
       </h1>
+      {/* On phones, the space kept for the 3D chip. */}
+      <div id="spot" aria-hidden="true" />
       <div className="low over">
         <div>
           <p>

@@ -2,6 +2,7 @@ import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_PATH } from "../data";
 import CopyEmail from "./CopyEmail";
 import Logo from "./Logo";
 
+const [EMAIL_NAME, EMAIL_HOST] = EMAIL.split("@");
 const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" };
 
 function GmailIcon() {
@@ -63,7 +64,10 @@ export default function Contact() {
               <a href={`mailto:${EMAIL}`}>
                 <GmailIcon />
                 <span>Email</span>
-                <b id="email">{EMAIL}</b>
+                <b id="email">
+                  {EMAIL_NAME}
+                  <wbr />@{EMAIL_HOST}
+                </b>
               </a>
               <CopyEmail />
             </li>
