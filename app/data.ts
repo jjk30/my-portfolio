@@ -78,7 +78,7 @@ export const featuredProjects: FeaturedProject[] = [
     ],
     links: [
       { label: "Visit Site", href: "https://sliceapp.dev/", kind: "button" },
-      { label: "View source", href: "https://github.com/jjk30/slice", kind: "source" },
+      { label: "View GitHub", href: "https://github.com/jjk30/slice", kind: "source" },
     ],
   },
   {
@@ -95,7 +95,7 @@ export const featuredProjects: FeaturedProject[] = [
       tool("Lock-Free", "lockfree"),
     ],
     links: [
-      { label: "View source", href: "https://github.com/jjk30/cpp-trading-exchange", kind: "button" },
+      { label: "View GitHub", href: "https://github.com/jjk30/cpp-trading-exchange", kind: "button" },
       { label: "Certificate", href: CERTIFICATE_PATH, kind: "text" },
     ],
     orderBook: true,
@@ -119,7 +119,7 @@ export const featuredProjects: FeaturedProject[] = [
     ],
     links: [
       { label: "Visit Site", href: "https://www.sneakersforless.org", kind: "button" },
-      { label: "View source", href: "https://github.com/jjk30/sneakers-for-less", kind: "source" },
+      { label: "View GitHub", href: "https://github.com/jjk30/sneakers-for-less", kind: "source" },
     ],
   },
   {
@@ -135,7 +135,7 @@ export const featuredProjects: FeaturedProject[] = [
     ],
     links: [
       { label: "Visit Site", href: "https://oldisgold.fit", kind: "button" },
-      { label: "View source", href: "https://github.com/jjk30/old-is-gold", kind: "source" },
+      { label: "View GitHub", href: "https://github.com/jjk30/old-is-gold", kind: "source" },
     ],
   },
 ];

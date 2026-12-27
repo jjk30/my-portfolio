@@ -16,7 +16,7 @@ export default function OtherProjects() {
             {project.source && (
               <NewTab href={project.source} className="src">
                 <Logo name="github" />
-                View source
+                View GitHub
               </NewTab>
             )}
           </div>
