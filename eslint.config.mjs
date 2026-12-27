@@ -12,8 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Design reference: holds a minified library.
+    // Design references: they hold a minified library.
     "design-handoff/**",
+    "mobile-handoff/**",
   ]),
 ]);
 

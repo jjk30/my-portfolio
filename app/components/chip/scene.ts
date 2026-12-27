@@ -46,6 +46,16 @@ const ORDER_BOOK_LAYER = 1;
 const LAYER_W = 2.86;
 const LAYER_H = (LAYER_W * 900) / 1240;
 const ROW_GAP = 0.11;
+/** Space the resting chip needs on phones as it sways, in scene units. */
+const CHIP_ROOM_W = 5.7;
+const CHIP_ROOM_H = 4.7;
+/** Its near corner dips, so on upright screens, where text is right below, it sits a little high. */
+const CHIP_LIFT = 0.27;
+/** Space a pulled-out board needs on upright screens, in scene units. */
+const BOARD_ROOM_W = 5.25;
+const BOARD_ROOM_H = 4.15;
+/** Height of the header on small screens, in pixels. */
+const HEADER = 56;
 
 /* ---------- GitHub board ---------- */
 
@@ -100,6 +110,7 @@ export function createScene(host: HTMLElement): () => void {
   const foot = byId("contact");
   const stage = byId("yr");
   const ring = byId("orbit");
+  const spot = byId("spot");
   const tip = byId("tip");
   const articles = [...work.querySelectorAll("article")];
   const links = [...foot.querySelectorAll<HTMLAnchorElement>(".ways a")];
@@ -758,12 +769,29 @@ export function createScene(host: HTMLElement): () => void {
   let vh = 1;
   let uw = 1;
   let uh = 1;
+  /** Upright phones and small tablets, where the boards sit above the project text. */
+  const upright = window.matchMedia("(max-width: 1040px) and (orientation: portrait)");
   let narrow = false;
+  /** On upright screens, how far down a project's text starts. */
+  let textTop = 0;
+  let density = 0;
   const resize = () => {
-    vw = root.clientWidth;
-    vh = window.innerHeight;
-    narrow = vw <= 860;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // The canvas is as tall as the screen with the browser bars hidden, so the
+    // chip doesn't jump when they slide away. It has no size while hidden.
+    const wasHidden = canvas.hidden;
+    canvas.hidden = false;
+    const width = root.clientWidth;
+    const height = canvas.clientHeight || window.innerHeight;
+    canvas.hidden = wasHidden;
+    narrow = upright.matches;
+    textTop = parseFloat(getComputedStyle(articles[0]).paddingTop);
+
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    if (width === vw && height === vh && ratio === density) return;
+    vw = width;
+    vh = height;
+    density = ratio;
+    renderer.setPixelRatio(ratio);
     renderer.setSize(vw, vh, false);
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
@@ -780,11 +808,30 @@ export function createScene(host: HTMLElement): () => void {
     const into = ease(1 - (w.top - vh * 0.08) / (vh * 0.8));
     const out = ease((vh * 0.95 - w.bottom) / (vh * 0.75));
     const end = ease(1 - f.top / (vh * 0.8));
-    const fit = Math.min(1, uw / 7.2);
+    const rest = { x: uw * 0.05, y: -uh * 0.1, s: Math.min(1, uw / 9.4) };
+    const show = { x: uw * 0.225, y: 0, s: Math.min(0.92, uw / 13) };
+
+    // Phones: rest in the space kept for the chip, then, on upright ones, fill
+    // the space between the header and the project's text.
+    const p = spot.getBoundingClientRect();
+    const unit = uh / vh;
+    if (p.height > 0) {
+      rest.x = ((p.left + p.width / 2) / vw - 0.5) * uw;
+      rest.s = Math.min((p.width * unit) / CHIP_ROOM_W, (p.height * unit) / CHIP_ROOM_H, 1);
+      rest.y = (0.5 - (p.top + p.height / 2) / vh) * uh + (narrow ? CHIP_LIFT * rest.s : 0);
+      show.y = -(HEADER / 2) * unit;
+    }
+    if (narrow) {
+      const room = textTop - HEADER;
+      show.x = 0;
+      show.y = (0.5 - (HEADER + room * 0.54) / vh) * uh;
+      show.s = Math.min(((vw - 32) * unit) / BOARD_ROOM_W, (room * unit) / BOARD_ROOM_H, 1.2);
+    }
+
     const g: Goal = {
-      x: mix(narrow ? 0 : uw * 0.05, narrow ? 0 : uw * 0.225, into),
-      y: mix(narrow ? 0 : -uh * 0.1, narrow ? uh * 0.2 : 0, into) + out * uh * 1.05,
-      s: mix(narrow ? 0.84 * fit : Math.min(1, uw / 9.4), narrow ? 0.94 * fit : Math.min(0.92, uw / 13), into),
+      x: mix(rest.x, show.x, into),
+      y: mix(rest.y, show.y, into) + out * uh * 1.05,
+      s: mix(rest.s, show.s, into),
       tilt: mix(0.86, 0.42, into) + out * 0.7,
       turn: mix(-0.5, -0.7, into) + out * 3.4,
       open: into * (1 - ease(out * 1.7)),
