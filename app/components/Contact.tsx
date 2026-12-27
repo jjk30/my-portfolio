@@ -104,8 +104,14 @@ export default function Contact() {
         <div id="orbit" />
       </div>
       <div className="ends over">
-        <span>Chicago, IL, U.S.A (Authorized to Work)</span>
-        <span>UAE Golden Visa holder</span>
+        <span className="from">
+          <i className="us" aria-hidden="true" />
+          Chicago, IL, U.S.A (Authorized to Work)
+        </span>
+        <span className="from">
+          <i className="ae" aria-hidden="true" />
+          UAE Golden Visa holder
+        </span>
         <span className="mute">© 2026 Jishnu Janardanan</span>
       </div>
     </footer>
