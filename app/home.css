@@ -745,6 +745,27 @@ html:has(.home > header.open) {
     gap: 4px 32px;
     font-size: 15px;
   }
+
+  @media (min-width: 861px) {
+    .ends {
+      flex-wrap: nowrap;
+    }
+
+    .ends > :last-child {
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .ends {
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ends > :last-child {
+      margin-top: 8px;
+    }
+  }
 }
 
 /* ---------- Phones, foldables and small tablets ---------- */
