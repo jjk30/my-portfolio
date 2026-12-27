@@ -746,6 +746,37 @@ html:has(.home > header.open) {
     font-size: 15px;
   }
 
+  .from {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+  }
+
+  /* The flags are from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis). */
+  .from i {
+    flex: none;
+    width: 20px;
+    height: 15px;
+    background: center / cover;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.45);
+  }
+
+  .from .us {
+    background-image: url("/flags/us.svg");
+  }
+
+  .from .ae {
+    background-image: url("/flags/ae.svg");
+  }
+
+  /* On the smallest phones, the first line is a little wider than its column, and still fits the screen. */
+  @media (min-width: 320px) {
+    .from {
+      white-space: nowrap;
+    }
+  }
+
   @media (min-width: 861px) {
     .ends {
       flex-wrap: nowrap;
