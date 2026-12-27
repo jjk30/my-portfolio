@@ -73,6 +73,15 @@ function byId(id: string) {
   return element;
 }
 
+/** Width of a contact tile, in scene units. */
+const TILE = 0.92;
+/** Names of the contact tiles, in the order of the rows in Contact.tsx. */
+const TILE_NAMES = ["Gmail", "Phone", "LinkedIn", "GitHub", "Resume"];
+/** Pointer travel, in pixels, that turns a tap into a drag. */
+const DRAG = 6;
+const NAME_GAP = 10;
+const SCREEN_GAP = 8;
+
 const overControl = (e: PointerEvent) => e.target instanceof Element && e.target.closest("a,button,header") !== null;
 
 type Goal = {
@@ -112,6 +121,8 @@ export function createScene(host: HTMLElement): () => void {
   const ring = byId("orbit");
   const spot = byId("spot");
   const tip = byId("tip");
+  const bar = document.querySelector("header");
+  if (!bar) throw new Error("The header is missing");
   const articles = [...work.querySelectorAll("article")];
   const links = [...foot.querySelectorAll<HTMLAnchorElement>(".ways a")];
   const sayAtStart = say.textContent;
@@ -730,12 +741,11 @@ export function createScene(host: HTMLElement): () => void {
   const contactMaterial = new T.MeshBasicMaterial({ map: load("contact.webp"), transparent: true, toneMapped: false });
   const cards = links.map((_, i) => {
     const group = new T.Group();
-    const size = 0.92;
     group.visible = false;
     world.add(group);
-    group.add(slab(size, size, 0.12, size * 0.2, 0.018, tileMaterial));
-    group.add(face(size - 0.04, size - 0.04, size * 0.18, 0.0615, tileTop));
-    const geometry = new T.PlaneGeometry(size * 0.72, size * 0.72);
+    group.add(slab(TILE, TILE, 0.12, TILE * 0.2, 0.018, tileMaterial));
+    group.add(face(TILE - 0.04, TILE - 0.04, TILE * 0.18, 0.0615, tileTop));
+    const geometry = new T.PlaneGeometry(TILE * 0.72, TILE * 0.72);
     const uv = attribute(geometry, "uv");
     for (let k = 0; k < 4; k++) uv.setX(k, (i + uv.getX(k)) / links.length);
     geometry.rotateX(-Math.PI / 2);
@@ -1009,6 +1019,51 @@ export function createScene(host: HTMLElement): () => void {
     });
   };
 
+  // The name of the nearest tile. The links already have names, so screen readers skip this one.
+  const label = document.createElement("div");
+  label.className = "tile-name";
+  label.setAttribute("aria-hidden", "true");
+  host.append(label);
+  let named = -1;
+
+  /** Call after rendering, when the tiles' matrices are up to date. */
+  const moveLabel = (g: Goal) => {
+    const dragging = held !== null && held.far >= DRAG;
+    const shown = near >= 0 && !dragging && g.end > 0.99;
+    label.style.opacity = shown ? "1" : "0";
+    if (shown && near !== named) {
+      named = near;
+      label.textContent = TILE_NAMES[named];
+    }
+    // While it fades out, it stays with its tile.
+    if (named < 0 || g.end <= 0) return;
+
+    const { group } = cards[named];
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const x of [-TILE / 2, TILE / 2]) {
+      for (const z of [-TILE / 2, TILE / 2]) {
+        vecA.set(x, 0, z).applyMatrix4(group.matrixWorld).project(camera);
+        const px = ((vecA.x + 1) / 2) * vw;
+        const py = ((1 - vecA.y) / 2) * vh;
+        left = Math.min(left, px);
+        right = Math.max(right, px);
+        top = Math.min(top, py);
+        bottom = Math.max(bottom, py);
+      }
+    }
+    const { offsetWidth: w, offsetHeight: h } = label;
+    const behind = group.position.z < 0;
+    const x = (left + right) / 2 - w / 2;
+    const y = behind ? top - NAME_GAP - h : bottom + NAME_GAP;
+    const minY = bar.getBoundingClientRect().bottom + SCREEN_GAP;
+    const inX = Math.max(SCREEN_GAP, Math.min(vw - w - SCREEN_GAP, x));
+    const inY = Math.max(minY, Math.min(window.innerHeight - h - SCREEN_GAP, y));
+    label.style.transform = `translate(${inX}px,${inY}px)`;
+  };
+
   const moveSignals = (dt: number, still: boolean) => {
     runners.forEach((runner, i) => {
       if (!still) runner.progress += dt * runner.speed * (1 + kick * 4);
@@ -1092,6 +1147,7 @@ export function createScene(host: HTMLElement): () => void {
     }
     renderer.toneMappingExposure = isDark() ? 0.95 : 1.12;
     renderer.render(scene, camera);
+    moveLabel(g);
   };
 
   /* ---------- Grab, flick and tap ----------
@@ -1205,7 +1261,7 @@ export function createScene(host: HTMLElement): () => void {
   };
   const release = (e: PointerEvent) => {
     if (!held || e.pointerId !== held.id) return;
-    if (e.type === "pointerup" && held.far < 6) {
+    if (e.type === "pointerup" && held.far < DRAG) {
       tap(e);
     } else {
       spin.vy = Math.max(-14, Math.min(14, spin.vy));
@@ -1225,6 +1281,7 @@ export function createScene(host: HTMLElement): () => void {
     () => {
       cancelAnimationFrame(request);
       hideTip();
+      label.style.opacity = "0";
       root.classList.add("nogl");
     },
     { signal },
@@ -1242,6 +1299,7 @@ export function createScene(host: HTMLElement): () => void {
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
+    label.remove();
 
     // Leave the page as it was found.
     pick(-1);
