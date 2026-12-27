@@ -51,7 +51,7 @@ export type FeaturedProject = {
 
 export const featuredProjects: FeaturedProject[] = [
   {
-    title: "slice – AI & Cloud Cost Gateway",
+    title: "Slice – AI & Cloud Cost Gateway",
     desc: [
       "Self-hosted LLM gateway that routes, caches, and caps AI spend across Anthropic, OpenAI, Gemini, and NVIDIA NIM behind one endpoint. A LangGraph router with a LoRA fine-tuned Qwen2.5-0.5B classifier (92% routing accuracy) cut a 50-prompt workload's cost 45%, with a RAGAS LLM-as-a-judge confirming 0.89 relevancy.",
       "NeMo Guardrails, fail-open Redis/Postgres paths, 989 tests, Terraform to arm64 EC2 with Prometheus/Grafana, and a 6-tool MCP server for Claude Code.",
@@ -150,13 +150,13 @@ export const stats: Stat[] = [
     value: "111,842",
     line: "messages streamed to 4 clients with zero drops",
   },
-  { source: "slice", value: "45%", line: "cost cut on a 50-prompt workload" },
+  { source: "Slice", value: "45%", line: "cost cut on a 50-prompt workload" },
   {
     source: "Changing The Present",
     value: "5 mo → 1 hr",
     line: "data lag, cut from 5 months to 1 hour (99.9%)",
   },
-  { source: "slice", value: "989", line: "tests" },
+  { source: "Slice", value: "989", line: "tests" },
 ];
 
 /* ---------- Other projects ---------- */
