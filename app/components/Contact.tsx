@@ -105,6 +105,7 @@ export default function Contact() {
       </div>
       <div className="ends over">
         <span>Chicago, IL, U.S.A (Authorized to Work)</span>
+        <span>UAE Golden Visa holder</span>
         <span className="mute">© 2026 Jishnu Janardanan</span>
       </div>
     </footer>
