@@ -825,6 +825,12 @@ export function createScene(host: HTMLElement): () => void {
     // the space between the header and the project's text.
     const p = spot.getBoundingClientRect();
     const unit = uh / vh;
+    if (p.width > 0 && !p.height) {
+      // Above 860px: rest in the middle, under the name, and stay there as the page scrolls.
+      rest.x = 0;
+      rest.y = (0.5 - (p.top + window.scrollY) / vh) * uh;
+      rest.s = p.width / vh;
+    }
     if (p.height > 0) {
       rest.x = ((p.left + p.width / 2) / vw - 0.5) * uw;
       rest.s = Math.min((p.width * unit) / CHIP_ROOM_W, (p.height * unit) / CHIP_ROOM_H, 1);
