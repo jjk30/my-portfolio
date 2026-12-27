@@ -6,6 +6,7 @@ import Tools from "./Tools";
 export default function OtherProjects() {
   return (
     <div className="wrap pad over">
+      <h3 className="intro">My other projects</h3>
       {otherProjects.map((project) => (
         <article key={project.title} className="li line">
           <h3>{project.title}</h3>
