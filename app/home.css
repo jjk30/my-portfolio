@@ -1,0 +1,861 @@
+/* The home page. Everything is inside .home, so nothing here reaches /resume.
+   "nogl" is set on <html> by components/chip/Chip.tsx when WebGL is not available. */
+
+.home {
+  --bg: #fff;
+  --ink: #1d1d1f;
+  --mute: #66666b;
+  --rule: #dcdce0;
+  --tile: #f5f5f7;
+  --photo: #e6e6ea;
+  --knob: #fff;
+  --logos: url("/design/logos-light.webp");
+  --font: var(--font-geist), -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+.dark .home {
+  --bg: #000;
+  --ink: #f5f5f7;
+  --mute: #a1a1a6;
+  --rule: #2e2e31;
+  --tile: #161618;
+  --photo: #55555a;
+  --knob: #48484c;
+  --logos: url("/design/logos-dark.webp");
+}
+
+/* The page behind .home, seen when scrolling past the ends. */
+body:has(> .home) {
+  background: #fff;
+}
+
+.dark body:has(> .home) {
+  background: #000;
+}
+
+/* Anchors stop below the sticky header, which has two rows on small screens. */
+html:has(.home) {
+  scroll-padding-top: 64px;
+
+  @media (max-width: 860px) {
+    scroll-padding-top: 112px;
+  }
+}
+
+/* ---------- Base ---------- */
+
+.home {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 var(--font);
+  letter-spacing: normal;
+
+  * {
+    min-width: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(40px, 4.4vw, 60px);
+    line-height: 1.05;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  a {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline 1px var(--mute);
+    text-underline-offset: 4px;
+  }
+
+  a:hover {
+    color: var(--mute);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0 22px;
+    background: var(--ink);
+    border-radius: 23px;
+    color: var(--bg);
+    line-height: 46px;
+    text-decoration: none;
+  }
+
+  .pill:hover {
+    color: var(--bg);
+    opacity: 0.82;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-inline: clamp(20px, 4vw, 56px);
+  }
+
+  .pad {
+    padding-block: clamp(48px, 5.5vw, 80px);
+  }
+
+  .pad > h2 {
+    margin-bottom: 32px;
+  }
+
+  .mute {
+    color: var(--mute);
+  }
+
+  /* Logo from the sprite sheet */
+  .lg {
+    display: block;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin: -2px;
+    background: var(--logos) 0 0 / 448px 140px;
+  }
+
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    color: var(--mute);
+    font-size: 15px;
+  }
+
+  .tech li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tech .lg {
+    zoom: 0.86;
+  }
+
+  .src {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    line-height: 46px;
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+  }
+
+  .acts > a {
+    line-height: 46px;
+  }
+
+  /* The 3D canvas covers the screen, above the page and below .over. */
+  .gl {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  main,
+  footer {
+    position: relative;
+  }
+
+  .over {
+    position: relative;
+    z-index: 3;
+  }
+}
+
+/* ---------- Header and hero ---------- */
+
+.home {
+  /* Not fully opaque: an opaque box over the canvas can make some browsers crop it. */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: color-mix(in srgb, var(--bg) 99.5%, transparent);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    padding: 10px clamp(20px, 3vw, 40px);
+  }
+
+  .top > a {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 44px;
+    text-decoration: none;
+  }
+
+  nav {
+    display: flex;
+    gap: 26px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  nav a {
+    flex: none;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 44px;
+    text-decoration: none;
+  }
+
+  /* Inset ring: the row scrolls, so it would clip one drawn outside the link. */
+  nav a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .theme-switch {
+    display: flex;
+    height: 44px;
+    padding: 4px;
+    background: var(--tile);
+    border-radius: 22px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .theme-switch span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+  }
+
+  #home {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100svh - 64px);
+    padding: clamp(8px, 2vh, 28px) clamp(20px, 3vw, 40px) 36px;
+  }
+
+  h1 {
+    margin-left: -0.05em;
+    font-size: clamp(50px, 11.6vw, 224px);
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+
+  h1 small {
+    display: block;
+    margin: 0 0 0 0.2em;
+    font-size: clamp(22px, 2.2vw, 34px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .low {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+  }
+
+  .low > div {
+    max-width: 21em;
+  }
+
+  .low p + p {
+    margin-top: 8px;
+  }
+}
+
+:root:not(.dark) .home .theme-switch span:first-child,
+.dark .home .theme-switch span:last-child {
+  background: var(--knob);
+}
+
+/* ---------- Projects ---------- */
+
+.home {
+  #projects > article {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-inline: clamp(20px, 5.5vw, 96px);
+  }
+
+  #projects .copy {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    width: min(43%, 540px);
+  }
+
+  #projects h3 {
+    font-size: clamp(36px, 4.2vw, 62px);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+
+  #projects > h2 {
+    padding: 12vh clamp(20px, 5.5vw, 96px) 0;
+  }
+
+  .stats {
+    padding-top: 30vh;
+  }
+
+  .intro {
+    margin-bottom: 36px;
+    font-size: clamp(22px, 2.1vw, 28px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  .nums {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr 1.25fr 0.75fr;
+    gap: 32px 28px;
+  }
+
+  .nums b {
+    display: block;
+    margin-bottom: 10px;
+    font-size: clamp(34px, 3.7vw, 52px);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .nums strong,
+  .nums span {
+    display: block;
+  }
+
+  .nums span {
+    color: var(--mute);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .line {
+    border-top: 1px solid var(--rule);
+  }
+
+  .li {
+    display: grid;
+    grid-template-columns: minmax(0, 3.6fr) minmax(0, 5.2fr) minmax(0, 3.2fr);
+    column-gap: 32px;
+    row-gap: 12px;
+    padding-block: 24px;
+    font-size: 16px;
+  }
+
+  .li h3 {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      flex-wrap: wrap;
+    }
+
+    nav {
+      order: 3;
+      width: 100%;
+    }
+
+    #home {
+      min-height: calc(100svh - 108px);
+    }
+
+    h1 {
+      font-size: clamp(50px, 16.6vw, 130px);
+      white-space: normal;
+    }
+
+    #projects > article {
+      align-items: flex-start;
+      padding: 46svh 0 0;
+    }
+
+    #projects .copy {
+      gap: 12px;
+      width: 100%;
+      padding: 20px 20px 12vh;
+      background: color-mix(in srgb, var(--bg) 99.5%, transparent);
+      font-size: 16px;
+    }
+
+    #projects h3 {
+      font-size: 32px;
+    }
+
+    .nums {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .li,
+    .row {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+}
+
+/* ---------- GitHub ---------- */
+
+.home {
+  #github {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: clamp(48px, 9vh, 96px) clamp(20px, 3vw, 40px) 40px;
+  }
+
+  #github .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 40px;
+  }
+
+  #github .head p {
+    max-width: 34em;
+    margin-top: 10px;
+  }
+
+  #total {
+    color: var(--ink);
+  }
+
+  #yr {
+    flex: 1;
+    min-height: 430px;
+  }
+
+  #tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 7;
+    padding: 7px 12px;
+    background: var(--ink);
+    border-radius: 10px;
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  #flat {
+    display: none;
+  }
+
+  #flat i {
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+}
+
+/* ---------- About, skills, experience, certifications, references ---------- */
+
+.home {
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 18px 32px;
+  }
+
+  .me {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 32px 64px;
+  }
+
+  .ph {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 5 / 6;
+    overflow: hidden;
+    background: var(--photo);
+    border-radius: 32px;
+  }
+
+  .ph img {
+    width: 100%;
+  }
+
+  .say {
+    margin: 22px 0 18px;
+    font-size: clamp(23px, 2.3vw, 32px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+
+  .edu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    margin-top: 36px;
+  }
+
+  .edu img {
+    width: 190px;
+  }
+
+  .row.line {
+    padding-block: 26px;
+  }
+
+  .row h3 {
+    display: flex;
+    gap: 12px;
+    font-size: 18px;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  .row h3.big {
+    font-size: 28px;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .org {
+    margin-top: 6px;
+    font-size: 19px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(196px, 100%), 1fr));
+    gap: 18px 20px;
+  }
+
+  .grid.inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px clamp(28px, 4vw, 56px);
+  }
+
+  .grid li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.3;
+  }
+
+  .did {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 16px 36px;
+    margin: 20px 0 22px;
+  }
+
+  .nv {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px 48px;
+    margin-bottom: 12px;
+    padding: clamp(28px, 4vw, 52px);
+    background: var(--tile);
+    border-radius: 28px;
+  }
+
+  .nv h3 {
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.12;
+  }
+
+  .nv p {
+    margin: 14px 0;
+  }
+
+  .cert {
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 5.6fr) minmax(0, 2fr);
+  }
+
+  .cert.line:first-of-type {
+    border: 0;
+  }
+
+  .who {
+    display: flex;
+    gap: 16px;
+  }
+
+  .who p {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+
+  .refs h2 {
+    font-size: 40px;
+  }
+
+  .refs .did {
+    margin: 0;
+  }
+
+  .refs a {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .me,
+    .nv {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ph {
+      max-width: 340px;
+    }
+  }
+}
+
+.dark .home .l,
+:root:not(.dark) .home .d {
+  display: none;
+}
+
+/* ---------- Contact ---------- */
+
+.home {
+  footer {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 100svh;
+    padding: clamp(48px, 8vh, 96px) clamp(20px, 5.5vw, 96px) 28px;
+  }
+
+  .reach {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px clamp(24px, 5vw, 80px);
+  }
+
+  .reach h2 {
+    margin-left: -0.04em;
+    font-size: clamp(52px, 7.2vw, 124px);
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+  }
+
+  /* The contact tiles orbit the chip in this space. */
+  #orbit {
+    align-self: stretch;
+    min-height: 420px;
+  }
+
+  .ways {
+    margin: clamp(24px, 4vh, 44px) 0 0;
+  }
+
+  .ways li {
+    position: relative;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ways li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ways a {
+    display: grid;
+    grid-template-columns: 28px 92px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    min-height: 66px;
+    font-size: clamp(16px, 1.35vw, 20px);
+    text-decoration: none;
+    transition: padding 0.25s;
+  }
+
+  .ways a:hover,
+  .ways .on a,
+  .ways a:focus-visible {
+    padding-left: 12px;
+    color: var(--ink);
+  }
+
+  .ways a > span {
+    color: var(--mute);
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .ways b {
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .ways svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ways li:first-child a {
+    padding-right: 84px;
+  }
+
+  #copy {
+    position: absolute;
+    top: 11px;
+    right: 0;
+    height: 44px;
+    padding: 0 16px;
+    background: var(--tile);
+    border-radius: 22px;
+    color: var(--ink);
+    cursor: pointer;
+    font: 500 15px var(--font);
+  }
+
+  #copy:hover {
+    background: var(--rule);
+  }
+
+  .ends {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 860px) {
+    .reach {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .reach > div:first-child {
+      display: contents;
+    }
+
+    .reach h2 {
+      order: 1;
+      font-size: 15vw;
+    }
+
+    #orbit {
+      order: 2;
+      flex: none;
+      height: 38svh;
+      min-height: 300px;
+    }
+
+    .ways {
+      order: 3;
+      margin: 0;
+    }
+
+    .ways a {
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 0 14px;
+      padding-block: 10px;
+    }
+
+    .ways a > :first-child {
+      grid-row: span 2;
+    }
+
+    .ways a > span {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .ways b {
+      line-height: 1.3;
+    }
+
+    #copy {
+      top: 12px;
+      padding: 0 13px;
+    }
+
+    .ways li:first-child a {
+      padding-right: 74px;
+    }
+
+    .ways li:first-child b {
+      font-size: min(3.75vw, 17px);
+      letter-spacing: -0.025em;
+    }
+  }
+}
+
+/* ---------- Without WebGL: a flat board, and no space held for the 3D parts ---------- */
+
+.nogl .home {
+  .glonly,
+  #yr,
+  #orbit {
+    display: none;
+  }
+
+  #flat {
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 3px;
+    margin-top: 40px;
+  }
+
+  .reach {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 860px) {
+    #projects article {
+      min-height: 0;
+      padding-top: 32px;
+    }
+  }
+}
