@@ -9,6 +9,7 @@
   --tile: #f5f5f7;
   --photo: #e6e6ea;
   --knob: #fff;
+  --blue: #0891b2;
   --logos: url("/design/logos-light.webp");
   --still: url("/design/chip-light.webp");
   --still-phone: url("/design/chip-light-phone.webp");
@@ -23,6 +24,7 @@
   --tile: #161618;
   --photo: #55555a;
   --knob: #48484c;
+  --blue: #22d3ee;
   --logos: url("/design/logos-dark.webp");
   --still: url("/design/chip-dark.webp");
   --still-phone: url("/design/chip-dark-phone.webp");
@@ -225,6 +227,10 @@ html:has(.home > header.open) {
     letter-spacing: -0.04em;
     line-height: 44px;
     text-decoration: none;
+
+    span {
+      color: var(--blue);
+    }
   }
 
   nav {

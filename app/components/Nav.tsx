@@ -39,7 +39,7 @@ export default function Nav() {
     >
       <div className="top">
         <a href="#home" aria-label="JJ30, back to top" onClick={() => setOpen(false)}>
-          JJ30
+          J<span>J</span>30
         </a>
         <nav
           id="nav"
