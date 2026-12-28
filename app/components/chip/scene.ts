@@ -365,40 +365,69 @@ export function createScene(host: HTMLElement): () => void {
   /* ---------- 3. Lid, laser marked ---------- */
 
   const lid = part(0.16, 2.35);
-  const drawMark: Paint = (g, w) => {
-    g.fillStyle = "#c9cace";
+  const mark = picture(1024, 1024, () => {});
+  /** Only the letters, on black. It lights them, so the metal doesn't dull their colors. */
+  const markGlow = picture(1024, 1024, () => {});
+  const drawLid = () => {
+    const { g } = mark;
+    const { g: glow } = markGlow;
+    const w = 1024;
+    const grain = createRandom(77); // its own numbers, so every draw is the same
+    g.fillStyle = "#17181b";
     g.fillRect(0, 0, w, w);
     for (let i = 0; i < 1400; i++) {
-      g.fillStyle = `rgba(${random() < 0.5 ? "255,255,255" : "90,90,96"},${random() * 0.07})`;
-      g.fillRect(0, random() * w, w, 1 + random() * 2);
+      g.fillStyle = `rgba(${grain() < 0.5 ? "255,255,255" : "0,0,0"},${grain() * 0.05})`;
+      g.fillRect(0, grain() * w, w, 1 + grain() * 2);
     }
-    g.fillStyle = "#3c3c42";
-    g.font = `700 330px ${FONT}`;
-    g.letterSpacing = "-18px";
-    g.fillText("JJ30", 92, 470);
-    g.letterSpacing = "0px";
+
+    glow.fillStyle = "#000";
+    glow.fillRect(0, 0, w, w);
+    const name = "JJ30";
+    for (const layer of [g, glow]) {
+      layer.font = `700 330px ${FONT}`;
+      layer.letterSpacing = "-18px";
+      for (let i = 0; i < name.length; i++) {
+        layer.fillStyle = i === 1 ? "#00bfe6" : "#ffffff"; // close to #22d3ee once lit
+        // Counts the kerning between this letter and the one before it
+        const x = layer.measureText(name.slice(0, i + 1)).width - layer.measureText(name[i]).width;
+        layer.fillText(name[i], 92 + x, 470);
+      }
+      layer.letterSpacing = "0px";
+    }
+
+    g.fillStyle = "#c4c5ca";
     g.font = `500 54px ${FONT}`;
     ["Jishnu Janardanan", "Computer Engineering", "Illinois Tech, 2026", "Chicago, IL"].forEach((line, i) =>
       g.fillText(line, 104, 612 + i * 74),
     );
     for (let i = 0; i < 9; i++) {
       for (let j = 0; j < 9; j++) {
-        if (i === 0 || j === 8 || random() < 0.5) g.fillRect(760 + i * 17, 770 + j * 17, 17, 17);
+        if (i === 0 || j === 8 || grain() < 0.5) g.fillRect(760 + i * 17, 770 + j * 17, 17, 17);
       }
     }
+    mark.texture.needsUpdate = true;
+    markGlow.texture.needsUpdate = true;
   };
-  const mark = picture(1024, 1024, drawMark);
-  const rim = slab(3.42, 3.42, 0.1, 0.16, 0.03, metal(0xbfc0c5, 0.34));
+  drawLid();
+  random.reseed(792890544); // the order book below starts from here
+  const rim = slab(3.42, 3.42, 0.1, 0.16, 0.03, metal(0x3a3b41, 0.34));
   rim.position.y = -0.07;
   lid.group.add(
     rim,
-    slab(3.05, 3.05, 0.2, 0.14, 0.045, metal(0xd2d3d8, 0.27)),
+    slab(3.05, 3.05, 0.2, 0.14, 0.045, metal(0x2b2c31, 0.27)),
     face(
       2.95,
       2.95,
       0.11,
       0.102,
-      new T.MeshStandardMaterial({ map: mark.texture, metalness: 0.95, roughness: 0.36 }),
+      new T.MeshStandardMaterial({
+        map: mark.texture,
+        metalness: 0.95,
+        roughness: 0.36,
+        emissive: 0xffffff,
+        emissiveMap: markGlow.texture,
+        emissiveIntensity: 0.3,
+      }),
     ),
   );
 
@@ -741,9 +770,7 @@ export function createScene(host: HTMLElement): () => void {
   // Canvas text needs the real font: paint again once it is ready.
   void document.fonts.load(`700 40px ${FONT}`).then(() => {
     if (signal.aborted) return;
-    random.reseed(77);
-    drawMark(mark.g, 1024, 1024);
-    mark.texture.needsUpdate = true;
+    drawLid();
     drawBook();
   });
   void document.fonts.ready.then(() => {
